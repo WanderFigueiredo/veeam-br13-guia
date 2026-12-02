@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veeam Backup &amp; Replication 13 · Guia consolidado em português</title>
+<meta name="description" content="Guia prático em português sobre o Veeam Backup & Replication 13: arquitetura, operação, monitoramento, ransomware e recuperação de VMs.">
+<style>
+:root{--verde:#00b336;--verde-esc:#005f2e;--fundo:#fff;--texto:#1f2328;--suave:#59636e;--borda:#d1d9e0;--lateral:#f6f8fa;--code:#f3f4f6}
+@media (prefers-color-scheme:dark){:root{--fundo:#0d1117;--texto:#e6edf3;--suave:#9198a1;--borda:#30363d;--lateral:#151b23;--code:#1f2630;--verde-esc:#3fd46d}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fundo)}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--fundo);border-bottom:3px solid var(--verde)}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a.btn{font-size:14px;text-decoration:none;padding:6px 12px;border-radius:6px;border:1px solid var(--borda);color:var(--texto);white-space:nowrap}
+header a.btn.prim{background:var(--verde);border-color:var(--verde);color:#fff}
+#menu{display:none;background:none;border:1px solid var(--borda);border-radius:6px;color:var(--texto);font-size:18px;padding:2px 10px;cursor:pointer}
+.wrap{display:flex;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:flex-start;width:300px;flex-shrink:0;height:calc(100vh - 58px);overflow-y:auto;padding:16px;background:var(--lateral);border-right:1px solid var(--borda);font-size:14px}
+nav input{width:100%;padding:8px 10px;margin-bottom:12px;border:1px solid var(--borda);border-radius:6px;background:var(--fundo);color:var(--texto);font-size:14px}
+nav ul{list-style:none;margin:0;padding:0}
+nav ul ul{padding-left:12px;margin:2px 0 8px;display:none}
+nav li.aberto>ul{display:block}
+nav a{display:block;padding:4px 8px;border-radius:5px;color:var(--suave);text-decoration:none}
+nav a.n1{color:var(--texto);font-weight:600}
+nav a:hover{background:var(--fundo)}
+nav a.ativo{background:var(--verde);color:#fff}
+main{flex:1;min-width:0;padding:24px 40px 80px;max-width:900px}
+.cap{padding-bottom:24px;border-bottom:1px solid var(--borda);margin-bottom:32px}
+.cap h1{color:var(--verde-esc);font-size:28px;margin:8px 0 16px}
+.cap h2{font-size:20px;margin:28px 0 8px}
+code{background:var(--code);padding:2px 5px;border-radius:4px;font-size:90%}
+pre{background:var(--code);padding:14px;border-radius:8px;overflow-x:auto}
+pre code{padding:0;background:none}
+.hero{padding:20px 0 8px}
+.hero p{color:var(--suave);margin:6px 0}
+.aviso{border-left:4px solid var(--verde);background:var(--lateral);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14px;margin:16px 0 32px}
+.vazio{display:none;color:var(--suave)}
+footer{font-size:13px;color:var(--suave);padding-top:16px}
+footer a{color:var(--suave)}
+@media (max-width:860px){
+ #menu{display:block}
+ nav{position:fixed;left:0;top:58px;z-index:9;transform:translateX(-100%);transition:transform .2s;width:85%;max-width:320px}
+ nav.mostrar{transform:none;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+ main{padding:16px 18px 60px}
+ header a.btn:not(.prim){display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <button id="menu" aria-label="Abrir menu">☰</button>
+  <h1>Veeam B&amp;R 13 · Guia consolidado</h1>
+  <a class="btn" href="https://github.com/WanderFigueiredo/veeam-br13-guia">GitHub</a>
+  <a class="btn prim" href="downloads/Veeam_BR13_Guia_Consolidado.docx" download>Baixar Word</a>
+</header>
+<div class="wrap">
+<nav id="nav">
+  <input id="busca" type="search" placeholder="Buscar no guia…" aria-label="Buscar no guia">
+  <ul id="lista"><li><a class="n1" href="#01-sobre-este-documento">1. Sobre este documento</a></li><li><a class="n1" href="#02-visao-geral-do-manual">2. Visão geral do manual</a></li><li><a class="n1" href="#03-infraestrutura-de-backup">3. Infraestrutura de backup</a><ul><li><a href="#03-infraestrutura-de-backup-1">3.1 Componentes principais</a></li><li><a href="#03-infraestrutura-de-backup-2">3.2 Scale-Out Backup Repository (SOBR)</a></li><li><a href="#03-infraestrutura-de-backup-3">3.3 Componentes auxiliares</a></li></ul></li><li><a class="n1" href="#04-jobs-de-backup">4. Jobs de backup</a><ul><li><a href="#04-jobs-de-backup-1">4.1 Métodos de backup</a></li><li><a href="#04-jobs-de-backup-2">4.2 Retenção</a></li><li><a href="#04-jobs-de-backup-3">4.3 Processamento application-aware e backup copy</a></li></ul></li><li><a class="n1" href="#05-replicacao">5. Replicação</a><ul><li><a href="#05-replicacao-1">5.1 Recursos do job de replicação</a></li><li><a href="#05-replicacao-2">5.2 Operações de DR</a></li><li><a href="#05-replicacao-3">5.3 CDP (Continuous Data Protection)</a></li></ul></li><li><a class="n1" href="#06-restauracao">6. Restauração</a></li><li><a class="n1" href="#07-problemas-comuns-em-um-ecossistema-veeam">7. Problemas comuns em um ecossistema Veeam</a><ul><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-1">7.1 Snapshots no VMware</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-2">7.2 CBT corrompido</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-3">7.3 Desempenho e gargalos</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-4">7.4 Espaço no repositório</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-5">7.5 Processamento application-aware</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-6">7.6 Rede, DNS e portas</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-7">7.7 Banco de configuração e servidor</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-8">7.8 Segurança e ransomware</a></li><li><a href="#07-problemas-comuns-em-um-ecossistema-veeam-9">7.9 Replicação, restauração, compatibilidade e nuvem</a></li></ul></li><li><a class="n1" href="#08-regras-que-mais-evitam-incidentes">8. Regras que mais evitam incidentes</a><ul><li><a href="#08-regras-que-mais-evitam-incidentes-1">8.1 Regra 1: estratégia 3-2-1-1-0</a></li><li><a href="#08-regras-que-mais-evitam-incidentes-2">8.2 Regra 2: isolar e endurecer o backup server</a></li><li><a href="#08-regras-que-mais-evitam-incidentes-3">8.3 Regra 3: repositórios bem escolhidos e dimensionados</a></li><li><a href="#08-regras-que-mais-evitam-incidentes-4">8.4 Regra 4: testar as restaurações</a></li><li><a href="#08-regras-que-mais-evitam-incidentes-5">8.5 Regra 5: monitorar continuamente</a></li></ul></li><li><a class="n1" href="#09-recuperacao-pos-ransomware">9. Recuperação pós-ransomware</a><ul><li><a href="#09-recuperacao-pos-ransomware-1">9.1 Fase 1: contenção</a></li><li><a href="#09-recuperacao-pos-ransomware-2">9.2 Fase 2: avaliação</a></li><li><a href="#09-recuperacao-pos-ransomware-3">9.3 Fase 3: encontrar o último ponto limpo</a></li><li><a href="#09-recuperacao-pos-ransomware-4">9.4 Fase 4: ambiente limpo (clean room)</a></li><li><a href="#09-recuperacao-pos-ransomware-5">9.5 Fase 5: ordem de restauração</a></li><li><a href="#09-recuperacao-pos-ransomware-6">9.6 Fase 6: técnicas de restauração</a></li><li><a href="#09-recuperacao-pos-ransomware-7">9.7 Fases 7 a 9: endurecimento, validação e obrigações</a></li></ul></li><li><a class="n1" href="#10-monitoramento-da-execucao-do-backup">10. Monitoramento da execução do backup</a><ul><li><a href="#10-monitoramento-da-execucao-do-backup-1">10.1 Acompanhamento em tempo real</a></li><li><a href="#10-monitoramento-da-execucao-do-backup-2">10.2 Interpretação das estatísticas</a></li><li><a href="#10-monitoramento-da-execucao-do-backup-3">10.3 Histórico, relatórios e logs</a></li><li><a href="#10-monitoramento-da-execucao-do-backup-4">10.4 Notificações</a></li><li><a href="#10-monitoramento-da-execucao-do-backup-5">10.5 Visão centralizada e integrações</a></li><li><a href="#10-monitoramento-da-execucao-do-backup-6">10.6 Rotina operacional sugerida</a></li></ul></li><li><a class="n1" href="#11-interfaces-de-monitoramento">11. Interfaces de monitoramento</a><ul><li><a href="#11-interfaces-de-monitoramento-1">11.1 Console desktop</a></li><li><a href="#11-interfaces-de-monitoramento-2">11.2 Interface web (novidade da versão 13)</a></li></ul></li><li><a class="n1" href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v">12. Recuperação de máquinas virtuais (VMware e Hyper-V)</a><ul><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-1">12.1 Escolha do método</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-2">12.2 Verificações prévias</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-3">12.3 Restauração completa no VMware</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-4">12.4 Instant Recovery no VMware</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-5">12.5 Restauração completa no Hyper-V</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-6">12.6 Instant Recovery no Hyper-V</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-7">12.7 Recuperação entre plataformas</a></li><li><a href="#12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-8">12.8 Checklist pós-restauração</a></li></ul></li></ul>
+  <p class="vazio" id="vazio">Nenhum capítulo encontrado.</p>
+</nav>
+<main>
+  <div class="hero">
+    <p>Guia prático em português sobre o Veeam Backup &amp; Replication 13: arquitetura, operação, monitoramento, resposta a ransomware e recuperação de VMs em VMware vSphere e Microsoft Hyper-V.</p>
+    <div class="aviso">Material explicativo próprio, elaborado a partir do estudo do User Guide oficial da versão 13. Não é uma tradução do manual e não tem vínculo com a Veeam Software. Confirme sempre na documentação oficial antes de aplicar em produção.</div>
+  </div>
+  <section class="cap" data-id="01-sobre-este-documento"><h1 id="01-sobre-este-documento">1. Sobre este documento</h1>
+<p>Este repositório consolida os tópicos discutidos sobre o Veeam Backup &amp; Replication 13, tendo como referência o User Guide oficial da versão 13 (build 13.0.1.180, novembro de 2025, 7.112 páginas). O conteúdo é uma explicação em português elaborada a partir do manual e de boas práticas de mercado, não uma tradução do documento original. As referências de página apontam para o manual em inglês, para consulta dos detalhes.</p>
+<p>Tópicos cobertos:</p>
+<ul>
+<li>Infraestrutura de backup, jobs, replicação e restauração</li>
+<li>Problemas comuns em um ecossistema Veeam</li>
+<li>Regras que mais evitam incidentes</li>
+<li>Recuperação pós-ransomware</li>
+<li>Monitoramento da execução dos backups</li>
+<li>Interfaces de monitoramento (console desktop e interface web)</li>
+<li>Recuperação de máquinas virtuais em VMware vSphere e Microsoft Hyper-V</li>
+</ul></section>
+<section class="cap" data-id="02-visao-geral-do-manual"><h1 id="02-visao-geral-do-manual">2. Visão geral do manual</h1>
+<p>O manual está organizado nos seguintes grandes capítulos (páginas aproximadas):</p>
+<ul>
+<li>Planejamento e preparação (p. 18): plataformas suportadas, cenários de implantação, requisitos de sistema, permissões e portas.</li>
+<li>Diretrizes de segurança (p. 210): detecção de malware, criptografia, MFA, Kerberos, contas gMSA.</li>
+<li>Licenciamento (p. 332) e implantação (p. 385).</li>
+<li>Configuração de appliances, primeiros passos e configurações gerais (p. 533 a 856).</li>
+<li>Componentes da infraestrutura de backup (p. 857).</li>
+<li>Workloads (p. 1730): VMware vSphere, Cloud Director, Hyper-V, Nutanix, Proxmox, dados não estruturados, bancos de dados, agentes e nuvem pública.</li>
+<li>Recursos independentes de plataforma (p. 5005): Instant Recovery, restauração entre plataformas, backup copy, entre outros.</li>
+</ul></section>
+<section class="cap" data-id="03-infraestrutura-de-backup"><h1 id="03-infraestrutura-de-backup">3. Infraestrutura de backup</h1>
+<p>O Veeam é modular: todos os componentes podem ficar em uma única máquina em ambientes pequenos, ou ser distribuídos em vários servidores para escalar (manual a partir da p. 857).</p>
+<h2 id="03-infraestrutura-de-backup-1">3.1 Componentes principais</h2>
+<p><strong>Backup server:</strong> centro de comando, em Windows ou Linux na versão 13. Coordena jobs, agendamentos, restaurações e verificações, e guarda a configuração no banco de dados. Numa instalação nova, também acumula os papéis de proxy VMware e repositório padrão.</p>
+<p><strong>Backup proxy:</strong> componente que movimenta os dados. Lê da origem, filtra, comprime e envia ao repositório. Com vários proxies, o Veeam distribui as tarefas conforme carga e conectividade.</p>
+<p><strong>Modos de transporte (VMware):</strong> Direct Storage Access (leitura direta da SAN ou NFS), Virtual Appliance (hot-add, com o proxy rodando como VM) e Network/NBD (pela rede de gerenciamento do ESXi, o mais simples e mais lento).</p>
+<p><strong>Backup repository:</strong> local onde ficam os arquivos de backup. Pode ser servidor Windows ou Linux com disco local ou DAS, compartilhamento SMB ou NFS, appliance de deduplicação (Data Domain, StoreOnce, ExaGrid e outros) ou object storage. O manual alerta para nunca configurar dois repositórios no mesmo caminho ou em caminhos aninhados.</p>
+<p><strong>Hardened Repository:</strong> repositório Linux voltado à proteção contra ransomware. Os backups ficam imutáveis por um período definido. A autenticação usa certificados ou credenciais de uso único, que não ficam armazenadas no Veeam.</p>
+<h2 id="03-infraestrutura-de-backup-2">3.2 Scale-Out Backup Repository (SOBR)</h2>
+<p>Une vários repositórios em um só, organizado em camadas:</p>
+<ul>
+<li>Performance tier: discos rápidos para os backups recentes.</li>
+<li>Capacity tier: object storage (S3, Azure Blob, Veeam Vault) para retenção longa, com cópia ou movimentação automática.</li>
+<li>Archive tier: armazenamento frio (S3 Glacier, Azure Archive) para dados raramente acessados, mais barato, porém com restauração lenta e paga.</li>
+</ul>
+<h2 id="03-infraestrutura-de-backup-3">3.3 Componentes auxiliares</h2>
+<ul>
+<li>Guest interaction proxy: interage com o sistema operacional das VMs para processamento application-aware e indexação.</li>
+<li>Gateway server: faz a ponte com repositórios que não executam o Data Mover (SMB, Data Domain, StoreOnce, object storage).</li>
+<li>Mount server: monta o conteúdo dos backups para restauração de arquivos e itens; deve ficar no mesmo site do repositório.</li>
+<li>WAN accelerators: instalados em pares (origem e destino), deduplicam e fazem cache para reduzir o tráfego em links lentos.</li>
+</ul></section>
+<section class="cap" data-id="04-jobs-de-backup"><h1 id="04-jobs-de-backup">4. Jobs de backup</h1>
+<p>O Veeam faz backup em nível de imagem, sem agente dentro da VM (p. 1750 a 2025). O fluxo é: snapshot da VM no vCenter; leitura dos blocos pelo proxy usando CBT (Changed Block Tracking) nos incrementais; descarte de blocos zerados e de swap; compressão e deduplicação; gravação no repositório; consolidação do snapshot.</p>
+<p>Um job define o que proteger, para onde, quando e como. Os arquivos gerados são VBK (full), VIB (incremental) e arquivos de metadados.</p>
+<h2 id="04-jobs-de-backup-1">4.1 Métodos de backup</h2>
+<ul>
+<li>Forever forward incremental: um full inicial seguido apenas de incrementais; ao estourar a retenção, o full mais antigo é mesclado ao incremental seguinte. Menor uso de espaço.</li>
+<li>Forward incremental (padrão): inclui fulls periódicos, que podem ser synthetic full (montado no repositório, sem tocar na produção) ou active full (releitura completa da VM).</li>
+<li>Reverse incremental: marcado como obsoleto na versão 13.</li>
+</ul>
+<h2 id="04-jobs-de-backup-2">4.2 Retenção</h2>
+<p>Na versão 13 a retenção de curto prazo é definida em dias (padrão de 7). A retenção por número de restore points deixou de existir em jobs novos, mas jobs antigos continuam funcionando. Para longo prazo existe o GFS (fulls semanais, mensais e anuais). Nunca apague arquivos da cadeia manualmente: um elo perdido inutiliza os pontos dependentes.</p>
+<h2 id="04-jobs-de-backup-3">4.3 Processamento application-aware e backup copy</h2>
+<p>Para VMs com SQL Server, Exchange, Active Directory, Oracle e similares, o Veeam usa VSS para garantir consistência e pode truncar logs de transação, além de fazer backup frequente de logs (SQL, Oracle archived logs, PostgreSQL WAL). O backup copy job leva cópias dos backups para um segundo repositório, viabilizando a regra 3-2-1.</p></section>
+<section class="cap" data-id="05-replicacao"><h1 id="05-replicacao">5. Replicação</h1>
+<p>A replicação cria uma cópia exata da VM no formato nativo do hypervisor, em um host de destino, mantida em sincronia (p. 2026 a 2248). A réplica não é comprimida e fica pronta para ligar, o que garante RTO muito baixo. O manual recomenda replicação quando o RPO aceitável é de horas.</p>
+<p>O primeiro ciclo copia a VM inteira; os seguintes viram snapshots na réplica, e cada snapshot é um restore point. Não manipule snapshots nem ligue a réplica diretamente pelo vSphere Client: faça tudo pelo Veeam.</p>
+<h2 id="05-replicacao-1">5.1 Recursos do job de replicação</h2>
+<ul>
+<li>Network mapping: conecta a réplica a outra rede no site de DR.</li>
+<li>Re-IP: altera o IP de VMs Windows ao ligar a réplica.</li>
+<li>Seeding: carga inicial a partir de um backup, para não trafegar tudo pelo link.</li>
+</ul>
+<h2 id="05-replicacao-2">5.2 Operações de DR</h2>
+<ul>
+<li>Failover: liga a réplica em estado temporário.</li>
+<li>Permanent failover: assume a réplica como nova produção.</li>
+<li>Undo failover: desfaz e descarta as alterações feitas na réplica.</li>
+<li>Failback: devolve a operação à produção, sincronizando as alterações (para a VM original, uma VM já restaurada ou um novo local).</li>
+<li>Planned failover: migração controlada sem perda de dados.</li>
+<li>Failover plans: roteiros com ordem de ligação e intervalos entre VMs.</li>
+</ul>
+<h2 id="05-replicacao-3">5.3 CDP (Continuous Data Protection)</h2>
+<p>Para RPO de segundos, o CDP replica continuamente as gravações de I/O usando VAIO, sem snapshots. Exige CDP proxies e um filtro instalado nos hosts ESXi. O journal guarda pontos de curto prazo por até 168 horas.</p></section>
+<section class="cap" data-id="06-restauracao"><h1 id="06-restauracao">6. Restauração</h1>
+<p>Tipos principais (p. 2249 a 2450):</p>
+<ul>
+<li>Instant Recovery: a VM sobe em minutos direto do backup, via vPower NFS no VMware, com desempenho limitado até ser migrada.</li>
+<li>Entire VM restore: extrai a VM inteira para o storage de produção, com desempenho total; o staged restore permite executar scripts antes de liberar.</li>
+<li>Restauração de discos, de arquivos da VM (VMX, VMDK) e Instant Disk Recovery.</li>
+<li>Restauração de arquivos do sistema convidado, usando o mount server.</li>
+<li>Veeam Explorers: itens de aplicação (Exchange, AD, SQL, Oracle).</li>
+<li>Restauração entre plataformas: Hyper-V, Proxmox, Nutanix AHV, Azure, AWS EC2 e Google Cloud.</li>
+</ul>
+<p>Backups de versões antigas podem ser restaurados em versões novas, mas o contrário não. Para verificação existem SureBackup (backups) e SureReplica (réplicas), que ligam as VMs em laboratório virtual isolado, além de um modo leve que apenas checa integridade e conteúdo.</p></section>
+<section class="cap" data-id="07-problemas-comuns-em-um-ecossistema-veeam"><h1 id="07-problemas-comuns-em-um-ecossistema-veeam">7. Problemas comuns em um ecossistema Veeam</h1>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-1">7.1 Snapshots no VMware</h2>
+<p>Jobs interrompidos podem deixar snapshots órfãos, que crescem até lotar o datastore e exigem consolidação. A remoção de snapshots grandes pode causar stun em VMs com muita escrita. Solução: executar em horário de baixa carga, manter espaço livre, monitorar snapshots antigos e considerar snapshot de storage ou CDP para VMs críticas.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-2">7.2 CBT corrompido</h2>
+<p>Após restaurações, migração de storage ou bugs do ESXi, o CBT pode informar blocos errados, gerando incrementais inconsistentes. Correção: resetar o CBT e executar um active full.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-3">7.3 Desempenho e gargalos</h2>
+<p>As estatísticas mostram o gargalo (Source, Proxy, Network ou Target). Casos clássicos: proxy caindo silenciosamente para NBD (o log mostra [nbd]); repositório sem block cloning (XFS com reflink ou ReFS tornam merges e synthetic fulls quase instantâneos, ao contrário de NTFS ou ext4); limite de tarefas simultâneas mal dimensionado.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-4">7.4 Espaço no repositório</h2>
+<p>Repositório cheio faz jobs falharem, e o merge precisa de espaço temporário. Com imutabilidade, não é possível liberar espaço antes do prazo. GFS mal planejado acumula fulls rapidamente.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-5">7.5 Processamento application-aware</h2>
+<p>Falhas de VSS (writers em erro, conflito com VSS de terceiros, falta de espaço para shadow copy), credenciais sem privilégio de administrador local, UAC bloqueando ADMIN$, firewall bloqueando RPC e portas dinâmicas, e conflito com outra ferramenta que também trunca logs do SQL.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-6">7.6 Rede, DNS e portas</h2>
+<p>Muitos erros genéricos de conexão são DNS: o backup server não resolve o nome do ESXi exatamente como o vCenter o registrou. Firewall entre componentes e antivírus sem exclusões para o Veeam também causam falhas e lentidão.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-7">7.7 Banco de configuração e servidor</h2>
+<p>Instalações antigas com SQL Express atingem o limite de 10 GB (a versão 13 usa PostgreSQL por padrão). Sem configuration backup em outro local, perder o servidor exige reconstrução manual. Perder a senha de criptografia sem Enterprise Manager torna os backups irrecuperáveis.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-8">7.8 Segurança e ransomware</h2>
+<p>Erros típicos: backup server no domínio de produção, credenciais reutilizadas, console exposto sem MFA, ausência de cópia imutável ou offline, versões sem patch (o Veeam já teve CVEs explorados ativamente), NTP incorreto e SSH aberto no Hardened Repository.</p>
+<h2 id="07-problemas-comuns-em-um-ecossistema-veeam-9">7.9 Replicação, restauração, compatibilidade e nuvem</h2>
+<ul>
+<li>Mexer em snapshots da réplica pelo vSphere quebra a cadeia; network mapping e re-IP mal configurados causam isolamento ou conflito de IP; failover plans não testados falham na hora real.</li>
+<li>Instant Recovery prolongado enche o cache de redo; restauração da archive tier é lenta e cara; backups nunca testados podem não restaurar.</li>
+<li>Atualizar vCenter ou ESXi antes do suporte do Veeam quebra os jobs; consumo de licenças pode estourar sem aviso.</li>
+<li>Object storage: custos de API e egress, Object Lock precisa ser habilitado na criação do bucket, links lentos atrasam o offload.</li>
+</ul></section>
+<section class="cap" data-id="08-regras-que-mais-evitam-incidentes"><h1 id="08-regras-que-mais-evitam-incidentes">8. Regras que mais evitam incidentes</h1>
+<h2 id="08-regras-que-mais-evitam-incidentes-1">8.1 Regra 1: estratégia 3-2-1-1-0</h2>
+<ul>
+<li>3 cópias dos dados (produção e dois backups).</li>
+<li>2 mídias ou tecnologias diferentes.</li>
+<li>1 cópia fora do site.</li>
+<li>1 cópia imutável ou offline, essencial contra ransomware.</li>
+<li>0 erros na verificação: backup não testado é apenas suposição.</li>
+</ul>
+<p>No Veeam: job de backup para Hardened Repository local, backup copy job para outro site ou nuvem (ou capacity tier com Object Lock), e cópia offline em fita ou disco rotacionado. O período de imutabilidade deve cobrir o tempo que um invasor pode permanecer sem ser detectado (tipicamente 14 a 30 dias).</p>
+<h2 id="08-regras-que-mais-evitam-incidentes-2">8.2 Regra 2: isolar e endurecer o backup server</h2>
+<ul>
+<li>Fora do domínio de produção: floresta AD de gerenciamento separada em ambientes grandes, ou workgroup em ambientes médios e pequenos.</li>
+<li>Rede isolada, apenas portas necessárias, protocolos obsoletos desativados (SSL 2.0/3.0, TLS 1.0/1.1, SMB1, LLMNR, NetBIOS).</li>
+<li>Nenhum acesso de entrada pela internet; administração remota por jump server sem credenciais salvas.</li>
+<li>Menor privilégio para contas de serviço; MFA no console; Security Officer e four-eyes authorization para ações sensíveis.</li>
+<li>Serviços remotos desnecessários desligados; SSH por chave no Linux; preferir Veeam Software Appliance e Infrastructure Appliance (Rocky Linux endurecido, DISA STIG e FIPS).</li>
+<li>Atualizações em dia e assinatura dos security advisories.</li>
+<li>Executar periodicamente o Security &amp; Compliance Analyzer.</li>
+<li>Guardar a senha de criptografia fora do Veeam e configurar o configuration backup criptografado em outro repositório.</li>
+</ul>
+<h2 id="08-regras-que-mais-evitam-incidentes-3">8.3 Regra 3: repositórios bem escolhidos e dimensionados</h2>
+<ul>
+<li>Usar XFS com reflink (ativado na formatação) ou ReFS para obter Fast Clone.</li>
+</ul>
+<p>Exemplo de formatação de um volume XFS para repositório Linux com Fast Clone (ajuste o dispositivo ao seu ambiente; o comando apaga o conteúdo do disco):</p>
+<pre><code class="language-bash">mkfs.xfs -b size=4096 -m reflink=1,crc=1 /dev/sdX
+</code></pre>
+<ul>
+<li>Hardened Repository dedicado, com SSH desligado, NTP confiável e acesso físico e fora de banda restrito.</li>
+<li>Dimensionar pela taxa de alteração, retenção, GFS e folga para merges; planejar expansão antes de 80% de ocupação.</li>
+<li>Ajustar o limite de tarefas simultâneas a CPU e RAM (referência: uma tarefa por núcleo).</li>
+</ul>
+<h2 id="08-regras-que-mais-evitam-incidentes-4">8.4 Regra 4: testar as restaurações</h2>
+<ul>
+<li>Health check com storage-level corruption guard.</li>
+<li>SureBackup em modo leve (integridade e malware) e em modo completo (laboratório virtual com application groups).</li>
+<li>SureReplica para réplicas.</li>
+<li>Testes manuais documentados e cronometrados, inclusive o cenário de perda total do backup server.</li>
+</ul>
+<h2 id="08-regras-que-mais-evitam-incidentes-5">8.5 Regra 5: monitorar continuamente</h2>
+<p>Acompanhar resultados de jobs (inclusive avisos), espaço em repositórios e datastores, snapshots órfãos, duração e gargalos, eventos de malware, licenças, certificados e compatibilidade de versões. Veeam ONE e integrações (Zabbix via API REST) completam o monitoramento.</p>
+<p>Em resumo: a regra 1 garante uma cópia sobrevivente, a 2 impede o atacante de alcançá-la, a 3 mantém o desempenho, a 4 prova que a restauração funciona e a 5 avisa antes de algo quebrar.</p></section>
+<section class="cap" data-id="09-recuperacao-pos-ransomware"><h1 id="09-recuperacao-pos-ransomware">9. Recuperação pós-ransomware</h1>
+<p>Premissa: o objetivo não é restaurar rápido, e sim restaurar limpo. Recolocar no ar uma VM infectada ou um AD comprometido reinicia o ataque.</p>
+<h2 id="09-recuperacao-pos-ransomware-1">9.1 Fase 1: contenção</h2>
+<ul>
+<li>Isolar a rede afetada sem desligar servidores indiscriminadamente (preservar evidências).</li>
+<li>Isolar o backup server e os repositórios; não fazer login privilegiado em servidor possivelmente comprometido.</li>
+<li>Pausar jobs de backup e replicação para não sobrescrever pontos bons.</li>
+<li>Acionar o plano de resposta, a equipe multidisciplinar e a seguradora; registrar tudo com horário.</li>
+</ul>
+<h2 id="09-recuperacao-pos-ransomware-2">9.2 Fase 2: avaliação</h2>
+<p>Determinar o alcance, o vetor de entrada e, principalmente, a data da invasão. Verificar os backups na ordem: cópias imutáveis, cópias offline, repositórios comuns. Se o backup server foi perdido, instalar um novo (preferencialmente o Software Appliance) em rede isolada e importar os backups.</p>
+<h2 id="09-recuperacao-pos-ransomware-3">9.3 Fase 3: encontrar o último ponto limpo</h2>
+<ul>
+<li>Eventos de detecção durante o backup: análise de indexação (extensões suspeitas, exclusões em massa) e análise de entropia inline (dados criptografados, notas de resgate, links onion).</li>
+<li>Scan Backup com Veeam Threat Hunter, antivírus integrado ou regras YARA.</li>
+<li>Atenção a backdoors plantados antes da criptografia: a perícia deve definir a data da invasão inicial.</li>
+<li>Marcar os restore points como Clean ou Infected.</li>
+</ul>
+<h2 id="09-recuperacao-pos-ransomware-4">9.4 Fase 4: ambiente limpo (clean room)</h2>
+<p>Não restaurar sobre a infraestrutura comprometida. Usar outro cluster, hosts reinstalados, outra plataforma ou nuvem, com rede inicialmente isolada e sem internet. Verificar ou reinstalar hypervisors.</p>
+<h2 id="09-recuperacao-pos-ransomware-5">9.5 Fase 5: ordem de restauração</h2>
+<ul>
+<li>Identidade primeiro: controlador de domínio de ponto limpo, redefinição dupla da krbtgt, troca de senhas administrativas e de serviço, remoção de contas e GPOs suspeitas.</li>
+<li>Infraestrutura básica: DNS, DHCP, certificados, firewall.</li>
+<li>Bancos de dados e aplicações críticas, por ordem de impacto.</li>
+<li>Servidores de arquivos, aplicações secundárias e estações.</li>
+</ul>
+<h2 id="09-recuperacao-pos-ransomware-6">9.6 Fase 6: técnicas de restauração</h2>
+<ul>
+<li>Secure Restore: varredura antes de concluir, com opção de abortar ou restaurar com rede desconectada.</li>
+<li>Instant Recovery para reduzir o tempo parado, com migração posterior.</li>
+<li>Staged restore para executar scripts de limpeza antes da produção.</li>
+<li>Restauração de arquivos quando apenas os dados foram afetados.</li>
+<li>Restauração para outra plataforma como medida temporária.</li>
+<li>Réplicas: usar ponto anterior à invasão; os mais recentes podem estar criptografados.</li>
+</ul>
+<h2 id="09-recuperacao-pos-ransomware-7">9.7 Fases 7 a 9: endurecimento, validação e obrigações</h2>
+<ul>
+<li>Aplicar patches, fechar o vetor de entrada, ativar MFA, instalar EDR e monitorar intensamente antes de reconectar.</li>
+<li>Reconstruir o ambiente de backup segundo as boas práticas e preservar os backups antigos para perícia.</li>
+<li>Validar dados com os responsáveis, liberar usuários gradualmente e comunicar perdas.</li>
+<li>LGPD: comunicação à ANPD e aos titulares quando houver risco ou dano relevante (prazo de 3 dias úteis pela resolução da ANPD); confirmar com o jurídico. Registrar boletim de ocorrência. Não pagar resgate é a recomendação predominante.</li>
+<li>Relatório pós-incidente e revisão e teste do plano.</li>
+</ul></section>
+<section class="cap" data-id="10-monitoramento-da-execucao-do-backup"><h1 id="10-monitoramento-da-execucao-do-backup">10. Monitoramento da execução do backup</h1>
+<h2 id="10-monitoramento-da-execucao-do-backup-1">10.1 Acompanhamento em tempo real</h2>
+<p>Pelo console (Home, Jobs, Details): History (linha do tempo das sessões), Protection Overview, Status por VM (Success, Warning, Failed), gráfico de Throughput (processado versus transferido) e Session Details, com Job View e Workload View. Na Workload View aparece o passo a passo de cada VM, incluindo o modo de transporte por disco ([hotadd], [san] ou [nbd]).</p>
+<h2 id="10-monitoramento-da-execucao-do-backup-2">10.2 Interpretação das estatísticas</h2>
+<ul>
+<li>Duration: comparar com o histórico.</li>
+<li>Processing rate: considera apenas o tempo de transferência.</li>
+<li>Processed, Read e Transferred: no incremental, Read deve ser bem menor que Processed; caso contrário, suspeitar do CBT.</li>
+<li>Dedupe e Compression: queda súbita de compressão pode indicar dados criptografados.</li>
+<li>Bottleneck: Source (storage de produção ou NBD), Proxy (CPU), Network (link) ou Target (repositório). Throttling indica limite configurado intencionalmente.</li>
+</ul>
+<h2 id="10-monitoramento-da-execucao-do-backup-3">10.3 Histórico, relatórios e logs</h2>
+<ul>
+<li>Logs and Events: Session Logs, Authorization Events e Malware Events.</li>
+<li>Relatórios HTML por job ou por sessão.</li>
+<li>Logs em arquivo: C:\ProgramData\Veeam\Backup (Windows) e /var/log/VeeamBackup (Linux); exportação pelo menu Help, Support Information.</li>
+</ul>
+<h2 id="10-monitoramento-da-execucao-do-backup-4">10.4 Notificações</h2>
+<ul>
+<li>E-mail global (SMTP) e por job, preferindo alertas imediatos para avisos e falhas.</li>
+<li>Data Resilience Daily Summary Report, resumo diário gerado por IA (requer Veeam Intelligence).</li>
+<li>Alerta de espaço em disco e opção de pular VMs quando o datastore de produção estiver abaixo do limite.</li>
+<li>SNMP, Syslog e Event Log do Windows, permitindo centralizar eventos fora do backup server.</li>
+</ul>
+<h2 id="10-monitoramento-da-execucao-do-backup-5">10.5 Visão centralizada e integrações</h2>
+<ul>
+<li>Veeam Backup Enterprise Manager: consolida vários backup servers.</li>
+<li>Veeam ONE: alarmes, conformidade de RPO, previsão de capacidade e monitoramento do vSphere.</li>
+<li>PowerShell (Get-VBRJob, Get-VBRBackupSession) e API REST (porta padrão 9419).</li>
+<li>Zabbix: template oficial "Veeam Backup and Replication by HTTP", com descoberta automática de jobs. Recomenda-se uma trigger para job sem execução há mais de X horas.</li>
+</ul>
+<h1>Exemplo em PowerShell, executado no backup server Windows ou em uma máquina com o console instalado, para listar o resultado da última sessão de cada job:</h1>
+<pre><code class="language-powershell">Import-Module Veeam.Backup.PowerShell
+Get-VBRJob | ForEach-Object {
+    $s = $_.FindLastSession()
+    [PSCustomObject]@{
+        Job       = $_.Name
+        Resultado = if ($s) { $s.Result } else { 'Sem execução' }
+        Inicio    = if ($s) { $s.CreationTime } else { $null }
+        Fim       = if ($s) { $s.EndTime } else { $null }
+    }
+} | Sort-Object Resultado | Format-Table -AutoSize
+</code></pre>
+<p>Observação: <code>FindLastSession()</code> é um método .NET do objeto de job, não um cmdlet oficial; teste na sua versão antes de usar em automações.</p>
+<h2 id="10-monitoramento-da-execucao-do-backup-6">10.6 Rotina operacional sugerida</h2>
+<ul>
+<li>Diária: falhas e avisos, jobs fora da janela, eventos de malware.</li>
+<li>Semanal: tendência de duração e gargalos, espaço livre, snapshots órfãos, VMs sem proteção.</li>
+<li>Mensal: SureBackup e health check, licenças e versões, Security &amp; Compliance Analyzer, teste manual de restauração.</li>
+</ul>
+<p>Um backup também falha em silêncio: job desativado, VM nova fora dos jobs, CBT resetado ou janela estourada. O monitoramento deve observar tendências e ausências, não apenas o status vermelho.</p></section>
+<section class="cap" data-id="11-interfaces-de-monitoramento"><h1 id="11-interfaces-de-monitoramento">11. Interfaces de monitoramento</h1>
+<h2 id="11-interfaces-de-monitoramento-1">11.1 Console desktop</h2>
+<p>Cliente que se conecta ao backup server (instalado no próprio servidor Windows ou em qualquer máquina Windows quando o servidor é o appliance Linux). Suporta login com usuário e senha, SSO (SAML) e MFA, mantém a sessão por 5 minutos em caso de queda, precisa ser da mesma versão do servidor e se atualiza automaticamente.</p>
+<p>Regiões da janela:</p>
+<ul>
+<li>Menu principal: credenciais, papéis, detecção de malware, exclusões globais, tráfego de rede, banco de configuração, licença, tema e exportação de logs.</li>
+<li>Ribbon: aba Home fixa e abas contextuais (por exemplo, aba Job com Start, Stop, Retry, Active Full, Statistics, Report).</li>
+<li>Painel de navegação: árvore da view ativa e botões de troca de view.</li>
+<li>Área de trabalho: lista com colunas ordenáveis e configuráveis.</li>
+</ul>
+<p>Views relevantes:</p>
+<ul>
+<li>Home: nós Jobs, Last 24 Hours (Running, Success, Warning, Failed), Backups e Replicas; filtros personalizados de jobs.</li>
+<li>History: histórico de todas as sessões.</li>
+<li>Inventory: infraestrutura virtual e nó Malware Detection.</li>
+<li>Backup Infrastructure: componentes do Veeam com ícones de estado.</li>
+<li>Analytics (com Veeam ONE): Threat Center, Backup Overview, Backup Heatmap e Jobs Calendar.</li>
+</ul>
+<p>Na janela de detalhes do job, a linha de ocupação (por exemplo, "Busy: Source 99% &gt; Proxy 12% &gt; Network 5% &gt; Target 3%") e a linha "Primary bottleneck" mostram o componente limitante. Linhas amarelas indicam avisos e vermelhas, erros. O assistente Veeam Intelligence responde perguntas, com limite de 200 por dia por licença e sem uso de informações confidenciais.</p>
+<h2 id="11-interfaces-de-monitoramento-2">11.2 Interface web (novidade da versão 13)</h2>
+<p>Acessível pelo navegador, indisponível na Community Edition e restrita, por enquanto, ao papel Veeam Backup Administrator.</p>
+<ul>
+<li>Barra superior: horário do servidor, usuário, notificações, configurações (limites de disco, SNMP e Syslog, credenciais, atualizações, Veeam Intelligence, aparência) e About (coleta de logs e Swagger da API REST).</li>
+<li>Running Sessions: sessões de Instant Recovery ativas.</li>
+<li>Home: painel Overview (Resiliency Overview, Infrastructure Health, Protection Overview, Threat Hunting, Protected Workloads, Top Repositories), painel Jobs e painel Backups.</li>
+<li>Infrastructure: repositórios, proxies e servidores gerenciados.</li>
+<li>Audit: logs e rastreamento das ações dos usuários.</li>
+<li>Analytics: painéis e relatórios do Veeam ONE.</li>
+</ul>
+<p>A interface web é ideal para visão geral e acesso remoto; o console continua sendo a ferramenta de diagnóstico detalhado.</p></section>
+<section class="cap" data-id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v"><h1 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v">12. Recuperação de máquinas virtuais (VMware e Hyper-V)</h1>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-1">12.1 Escolha do método</h2>
+<ul>
+<li>Instant Recovery: VM no ar em minutos, com desempenho limitado e finalização obrigatória.</li>
+<li>Entire VM Restore: cópia completa, desempenho total, sem finalização.</li>
+<li>Quick Rollback: restauração ao local original devolvendo apenas blocos alterados via CBT; indicado para problemas no sistema operacional, não para falhas de hardware, storage ou energia.</li>
+<li>Restauração de discos, quando apenas um disco precisa voltar.</li>
+<li>Restauração de arquivos ou itens, quando a VM está íntegra.</li>
+</ul>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-2">12.2 Verificações prévias</h2>
+<p>Restore point correto (último limpo em caso de malware), estado da VM original, espaço no destino, dependências especiais (DC, banco de dados) e comunicação aos envolvidos.</p>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-3">12.3 Restauração completa no VMware</h2>
+<p>Assistente Full VM Restore (Restore, VMware vSphere, Entire VM restore):</p>
+<ul>
+<li>Passo 1: abrir o assistente.</li>
+<li>Passo 2: selecionar as VMs.</li>
+<li>Passo 3: escolher o restore point.</li>
+<li>Passo 4: escolher o modo (local original, novo local ou staged restore) e os proxies (recomendado pelo menos dois).</li>
+<li>Passos 5 a 8: host, resource pool, datastore e formato de disco, pasta e nome.</li>
+<li>Passo 9: mapeamento de rede.</li>
+<li>Passo 10: Secure Restore (VMs Windows).</li>
+<li>Passo 11: staged restore (laboratório virtual, application group, script e credenciais).</li>
+<li>Passos 12 e 13: motivo, revisão e opção de ligar a VM.</li>
+</ul>
+<p>Pontos de atenção: restaurar ao local original substitui a VM e mantém os jobs; novo local cria VM nova que precisa ser incluída nos jobs; mesmo nome e mesma pasta apagam a original. Direct SAN restaura apenas discos thick. O Veeam verifica CRC e reenvia blocos corrompidos. Discos vRDM viram VMDK (exceto com quick rollback); Fault Tolerance deve ser reativado manualmente; atenção à versão de hardware virtual.</p>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-4">12.4 Instant Recovery no VMware</h2>
+<p>O vPower NFS publica o backup como datastore NFS no ESXi e a VM é ligada a partir dele; as gravações vão para um cache separado. O IRCache precisa de espaço livre igual à RAM da VM mais 200 MB, ou as gravações podem ser redirecionadas a um datastore do vSphere (não vVol).</p>
+<p>Finalização no nó Instant Recovery:</p>
+<ul>
+<li>Testar com Open VM console (requer VMware Remote Console).</li>
+<li>Migrate to production: Storage vMotion (sem redirecionamento) ou Quick Migration. Ao migrar para o mesmo datastore cluster usado no redirecionamento, marcar Force Veeam transport usage.</li>
+<li>Stop publishing: descarta as alterações; na restauração ao local original remove também a VM original.</li>
+</ul>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-5">12.5 Restauração completa no Hyper-V</h2>
+<p>Passos: VMs, restore points, modo, host, armazenamento (volume local, CSV ou SMB3), mapeamento de rede, nome e UUID, Secure Restore, staged restore, motivo e revisão.</p>
+<ul>
+<li>Local original: apaga a original e restaura com os mesmos identificadores; jobs continuam funcionando.</li>
+<li>Novo local: o manual recomenda novo nome e novo UUID se a original ainda existir.</li>
+<li>O host de destino deve ter versão igual ou superior à do host de origem.</li>
+<li>A partir do Hyper-V 2016, após um quick rollback o CBT é resetado e é preciso um incremental antes de outro quick rollback; não funciona com Hyper-V Replica.</li>
+<li>Em storage SMB3 não Windows pode surgir um aviso sobre integrity bit, que pode ser ignorado.</li>
+</ul>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-6">12.6 Instant Recovery no Hyper-V</h2>
+<p>O Veeam cria uma VM vazia (geração definida pela origem: EFI gera Geração 2, BIOS gera Geração 1) e um driver no host redireciona as leituras para o backup. Na migração, Data Movers copiam os dados em segundo plano e o desempenho melhora progressivamente.</p>
+<ul>
+<li>O host não pode ter a opção "Disable changed block tracking for this host" marcada.</li>
+<li>A VM restaurada mantém o MAC original; desligar a original se estiver no mesmo host.</li>
+<li>Após migrar para destino diferente, a VM original permanece e deve ser removida manualmente.</li>
+</ul>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-7">12.7 Recuperação entre plataformas</h2>
+<p>Backups de VMware podem subir no Hyper-V e vice-versa, além de Proxmox, Nutanix AHV, Azure, AWS e Google Cloud. Atenção a drivers, remoção das VMware Tools, nomes de interfaces Linux e hardware padrão em alguns destinos (por exemplo, Nutanix com 2 CPUs, 4 GB de RAM e sem rede).</p>
+<h2 id="12-recuperacao-de-maquinas-virtuais-vmware-e-hyper-v-8">12.8 Checklist pós-restauração</h2>
+<ul>
+<li>Rede: IP, gateway, DNS e VLAN.</li>
+<li>Domínio: relação de confiança (reingresso ou Reset-ComputerMachinePassword).</li>
+<li>Controladores de domínio: restauração não autoritativa com application-aware; evitar USN rollback.</li>
+<li>Aplicações, horário (NTP) e licenças dependentes de MAC ou UUID.</li>
+<li>Incluir a VM nos jobs e executar um backup imediato.</li>
+<li>Remover VMs antigas, encerrar sessões de Instant Recovery e documentar o procedimento.</li>
+</ul></section>
+  <footer>Por Wander Luís Bernardo de Figueirêdo · Conteúdo sob licença <a href="LICENSE">CC BY 4.0</a> · Veeam é marca registrada da Veeam Software.</footer>
+</main>
+</div>
+<script>
+const nav=document.getElementById('nav'),busca=document.getElementById('busca');
+document.getElementById('menu').onclick=()=>nav.classList.toggle('mostrar');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A'&&innerWidth<=860)nav.classList.remove('mostrar')});
+const links=[...nav.querySelectorAll('a')];
+const alvos=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  links.forEach(a=>a.classList.remove('ativo'));
+  const a=nav.querySelector('a[href="#'+e.target.id+'"]');if(!a)return;a.classList.add('ativo');
+  nav.querySelectorAll('li.aberto').forEach(li=>li.classList.remove('aberto'));
+  const li=a.closest('#lista>li');if(li)li.classList.add('aberto');
+}})},{rootMargin:'-70px 0px -75% 0px'});
+alvos.forEach(t=>obs.observe(t));
+busca.addEventListener('input',()=>{
+  const q=busca.value.trim().toLowerCase();let n=0;
+  document.querySelectorAll('section.cap').forEach(s=>{
+    const ok=!q||s.textContent.toLowerCase().includes(q);s.style.display=ok?'':'none';
+    const li=nav.querySelector('a[href="#'+s.dataset.id+'"]').closest('li');li.style.display=ok?'':'none';if(ok)n++;
+  });
+  document.getElementById('vazio').style.display=n?'none':'block';
+});
+</script>
+</body>
+</html>

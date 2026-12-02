@@ -4,6 +4,12 @@ Guia prático em português sobre o Veeam Backup & Replication 13, cobrindo arqu
 
 O conteúdo foi elaborado a partir do estudo do [Veeam Backup & Replication 13 User Guide](https://helpcenter.veeam.com/) (build 13.0.1.180, novembro de 2025) e de boas práticas de mercado. **Não é uma tradução do manual oficial**: é um material explicativo próprio, com referências às páginas do PDF em inglês para consulta dos detalhes.
 
+## Versão navegável
+
+Site com menu lateral, busca e navegação por capítulos: https://wanderfigueiredo.github.io/veeam-br13-guia/
+
+Para atualizar o site depois de editar os capítulos em `docs/`, execute `python3 tools/build_index.py .` (requer `pip install markdown`).
+
 ## Download
 
 Versão completa em Word, com capa e sumário: [Veeam_BR13_Guia_Consolidado.docx](downloads/Veeam_BR13_Guia_Consolidado.docx). No GitHub, abra o arquivo e clique em "Download raw file" para baixar.

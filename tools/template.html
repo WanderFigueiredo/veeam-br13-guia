@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veeam Backup &amp; Replication 13 · Guia consolidado em português</title>
+<meta name="description" content="Guia prático em português sobre o Veeam Backup & Replication 13: arquitetura, operação, monitoramento, ransomware e recuperação de VMs.">
+<style>
+:root{--verde:#00b336;--verde-esc:#005f2e;--fundo:#fff;--texto:#1f2328;--suave:#59636e;--borda:#d1d9e0;--lateral:#f6f8fa;--code:#f3f4f6}
+@media (prefers-color-scheme:dark){:root{--fundo:#0d1117;--texto:#e6edf3;--suave:#9198a1;--borda:#30363d;--lateral:#151b23;--code:#1f2630;--verde-esc:#3fd46d}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fundo)}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--fundo);border-bottom:3px solid var(--verde)}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a.btn{font-size:14px;text-decoration:none;padding:6px 12px;border-radius:6px;border:1px solid var(--borda);color:var(--texto);white-space:nowrap}
+header a.btn.prim{background:var(--verde);border-color:var(--verde);color:#fff}
+#menu{display:none;background:none;border:1px solid var(--borda);border-radius:6px;color:var(--texto);font-size:18px;padding:2px 10px;cursor:pointer}
+.wrap{display:flex;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:flex-start;width:300px;flex-shrink:0;height:calc(100vh - 58px);overflow-y:auto;padding:16px;background:var(--lateral);border-right:1px solid var(--borda);font-size:14px}
+nav input{width:100%;padding:8px 10px;margin-bottom:12px;border:1px solid var(--borda);border-radius:6px;background:var(--fundo);color:var(--texto);font-size:14px}
+nav ul{list-style:none;margin:0;padding:0}
+nav ul ul{padding-left:12px;margin:2px 0 8px;display:none}
+nav li.aberto>ul{display:block}
+nav a{display:block;padding:4px 8px;border-radius:5px;color:var(--suave);text-decoration:none}
+nav a.n1{color:var(--texto);font-weight:600}
+nav a:hover{background:var(--fundo)}
+nav a.ativo{background:var(--verde);color:#fff}
+main{flex:1;min-width:0;padding:24px 40px 80px;max-width:900px}
+.cap{padding-bottom:24px;border-bottom:1px solid var(--borda);margin-bottom:32px}
+.cap h1{color:var(--verde-esc);font-size:28px;margin:8px 0 16px}
+.cap h2{font-size:20px;margin:28px 0 8px}
+code{background:var(--code);padding:2px 5px;border-radius:4px;font-size:90%}
+pre{background:var(--code);padding:14px;border-radius:8px;overflow-x:auto}
+pre code{padding:0;background:none}
+.hero{padding:20px 0 8px}
+.hero p{color:var(--suave);margin:6px 0}
+.aviso{border-left:4px solid var(--verde);background:var(--lateral);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14px;margin:16px 0 32px}
+.vazio{display:none;color:var(--suave)}
+footer{font-size:13px;color:var(--suave);padding-top:16px}
+footer a{color:var(--suave)}
+@media (max-width:860px){
+ #menu{display:block}
+ nav{position:fixed;left:0;top:58px;z-index:9;transform:translateX(-100%);transition:transform .2s;width:85%;max-width:320px}
+ nav.mostrar{transform:none;box-shadow:4px 0 16px rgba(0,0,0,.2)}
+ main{padding:16px 18px 60px}
+ header a.btn:not(.prim){display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <button id="menu" aria-label="Abrir menu">☰</button>
+  <h1>Veeam B&amp;R 13 · Guia consolidado</h1>
+  <a class="btn" href="https://github.com/WanderFigueiredo/veeam-br13-guia">GitHub</a>
+  <a class="btn prim" href="downloads/Veeam_BR13_Guia_Consolidado.docx" download>Baixar Word</a>
+</header>
+<div class="wrap">
+<nav id="nav">
+  <input id="busca" type="search" placeholder="Buscar no guia…" aria-label="Buscar no guia">
+  <ul id="lista">{{NAV}}</ul>
+  <p class="vazio" id="vazio">Nenhum capítulo encontrado.</p>
+</nav>
+<main>
+  <div class="hero">
+    <p>Guia prático em português sobre o Veeam Backup &amp; Replication 13: arquitetura, operação, monitoramento, resposta a ransomware e recuperação de VMs em VMware vSphere e Microsoft Hyper-V.</p>
+    <div class="aviso">Material explicativo próprio, elaborado a partir do estudo do User Guide oficial da versão 13. Não é uma tradução do manual e não tem vínculo com a Veeam Software. Confirme sempre na documentação oficial antes de aplicar em produção.</div>
+  </div>
+  {{CONTENT}}
+  <footer>Por Wander Luís Bernardo de Figueirêdo · Conteúdo sob licença <a href="LICENSE">CC BY 4.0</a> · Veeam é marca registrada da Veeam Software.</footer>
+</main>
+</div>
+<script>
+const nav=document.getElementById('nav'),busca=document.getElementById('busca');
+document.getElementById('menu').onclick=()=>nav.classList.toggle('mostrar');
+nav.addEventListener('click',e=>{if(e.target.tagName==='A'&&innerWidth<=860)nav.classList.remove('mostrar')});
+const links=[...nav.querySelectorAll('a')];
+const alvos=links.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){
+  links.forEach(a=>a.classList.remove('ativo'));
+  const a=nav.querySelector('a[href="#'+e.target.id+'"]');if(!a)return;a.classList.add('ativo');
+  nav.querySelectorAll('li.aberto').forEach(li=>li.classList.remove('aberto'));
+  const li=a.closest('#lista>li');if(li)li.classList.add('aberto');
+}})},{rootMargin:'-70px 0px -75% 0px'});
+alvos.forEach(t=>obs.observe(t));
+busca.addEventListener('input',()=>{
+  const q=busca.value.trim().toLowerCase();let n=0;
+  document.querySelectorAll('section.cap').forEach(s=>{
+    const ok=!q||s.textContent.toLowerCase().includes(q);s.style.display=ok?'':'none';
+    const li=nav.querySelector('a[href="#'+s.dataset.id+'"]').closest('li');li.style.display=ok?'':'none';if(ok)n++;
+  });
+  document.getElementById('vazio').style.display=n?'none':'block';
+});
+</script>
+</body>
+</html>
